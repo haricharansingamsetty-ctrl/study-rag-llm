@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScholarRAG — Adaptive Study &amp; Research AI Copilot</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">SR</div>
+        <div>
+          <h1>ScholarRAG</h1>
+          <p>Study &amp; Research LLM Copilot</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Study Corpus</h2>
+          <span class="badge" id="corpusBadge">0 chunks</span>
+        </div>
+        <select id="subjectFilter" class="control">
+          <option value="All">All Subjects</option>
+        </select>
+
+        <label class="upload-box" for="notesInput">
+          <input id="notesInput" type="file" accept=".txt,.md,.pdf" hidden />
+          <strong>+ Upload Study Notes</strong>
+          <span>.md, .txt, or text .pdf</span>
+        </label>
+        <div id="uploadMsg" class="mini-status"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Prompt Framework (CO-STAR)</h2></div>
+        <select id="promptModeSelect" class="control">
+          <option value="feynman">Feynman First-Principles</option>
+          <option value="socratic">Socratic Tutor (Guided)</option>
+          <option value="exam">Exam &amp; Viva Revision</option>
+        </select>
+        <label class="lbl" for="toolSelect">Tool Integration</label>
+        <select id="toolSelect" class="control">
+          <option value="auto">Auto Tool Router</option>
+          <option value="generate_quiz_mcqs">Generate Quiz MCQs</option>
+          <option value="create_flashcards">Create Flashcards</option>
+          <option value="build_concept_map">Build Concept Map</option>
+          <option value="none">No Extra Tool</option>
+        </select>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Context Engineering</h2></div>
+        <label class="lbl">Top-K Chunks: <span id="topKVal">5</span></label>
+        <input id="topKRange" type="range" min="2" max="8" value="5" class="range" />
+        <label class="lbl">MMR Diversity (lambda): <span id="mmrVal">0.72</span></label>
+        <input id="mmrRange" type="range" min="0.3" max="1.0" step="0.05" value="0.72" class="range" />
+        <label class="lbl">Token Budget: <span id="budgetVal">1600</span></label>
+        <input id="budgetRange" type="range" min="600" max="2400" step="100" value="1600" class="range" />
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>LLM Provider</h2></div>
+        <select id="providerSelect" class="control">
+          <option value="local">Local Grounded Mode (Zero API Key)</option>
+          <option value="gemini">Google Gemini (Tool Calling)</option>
+          <option value="openai">OpenAI (Tool Calling)</option>
+          <option value="groq">Groq Llama 3.3 (Tool Calling)</option>
+        </select>
+        <div id="apiKeyWrap" class="hidden">
+          <label class="lbl" for="apiKeyInput">Session API Key</label>
+          <input id="apiKeyInput" type="password" class="control" placeholder="Optional API key" />
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2>Context-Engineered Study Copilot &amp; RAG Evaluator</h2>
+          <p class="sub">Hybrid BM25 + Cosine RRF + MMR Reranking • CO-STAR Prompts • Agentic Tools • Live Evals</p>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" id="tabChatBtn" type="button">Study Copilot</button>
+          <button class="tab-btn" id="tabEvalBtn" type="button">RAG Evaluations</button>
+        </div>
+      </header>
+
+      <!-- Tab 1: Chat -->
+      <section id="chatView" class="view-pane">
+        <div class="chat-feed" id="chatFeed">
+          <div class="welcome" id="welcomeCard">
+            <span class="pill-tag">CO-STAR + RRF/MMR + Tool Calling + Faithfulness Guardrail</span>
+            <h3>Ask any CS/AI study question, generate quizzes, or test out-of-scope refusal.</h3>
+            <div class="starter-grid">
+              <button class="starter" data-q="Explain the 4 Coffman deadlock conditions and Banker's algorithm.">Deadlock conditions &amp; Banker's Algorithm</button>
+              <button class="starter" data-q="Why is Transformer attention scaled by sqrt(d_k), and create flashcards for RAG evaluation metrics.">Transformer scaling + Flashcards tool</button>
+              <button class="starter" data-q="Generate a practice quiz on Dijkstra vs Bellman-Ford and Dynamic Programming.">Algorithms Quiz MCQs tool</button>
+              <button class="starter" data-q="Compute TLB EAT for 0.9 * (20 + 100) + 0.1 * (20 + 200) and explain Belady's Anomaly.">Compute TLB EAT math tool + Paging</button>
+              <button class="starter" data-q="What is the exact retail price of Nvidia RTX 6090 in India?">Test Guardrail (Out-of-Scope Refusal)</button>
+            </div>
+          </div>
+        </div>
+
+        <form class="composer" id="chatForm">
+          <textarea id="queryInput" rows="1" placeholder="Ask about OS, DBMS, Algorithms, Transformers/RAG, Networks, or uploaded notes..." required></textarea>
+          <button type="submit" id="sendBtn" class="btn-primary">Ask Copilot</button>
+        </form>
+      </section>
+
+      <!-- Tab 2: Evaluations -->
+      <section id="evalView" class="view-pane hidden">
+        <div class="eval-head">
+          <div>
+            <h3>Automated RAG Evaluation Benchmark (10 Curated &amp; Adversarial Cases)</h3>
+            <p class="sub">Measures Context Precision, Context Recall, Faithfulness, Citation Validity, and Adversarial Refusal Accuracy.</p>
+          </div>
+          <button type="button" id="runEvalBtn" class="btn-primary">Run 10-Case Evaluation</button>
+        </div>
+        <div id="evalSummary" class="eval-grid"></div>
+        <div id="evalTableWrap" class="eval-table-wrap">
+          <p class="sub">Click "Run 10-Case Evaluation" to execute the live benchmark suite.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "study-rag-llm",
+  "version": "1.0.0",
+  "description": "ScholarRAG: Adaptive Study & Research AI Copilot using Hybrid RRF+MMR Context Engineering, Structured Prompt Frameworks, Agentic Tool Calling, and Automated RAG Evaluations.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/rag.test.mjs",
+    "eval": "node -e \"import('./src/rag/evaluator.mjs').then(async m => { const r = await m.runEvaluationSuite(); console.log(JSON.stringify(r.summary, null, 2)); })\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "rag",
+    "llm",
+    "context-engineering",
+    "prompt-engineering",
+    "evaluations",
+    "study-assistant"
+  ],
+  "license": "MIT"
+}

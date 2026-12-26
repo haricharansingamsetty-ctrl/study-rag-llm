@@ -1,0 +1,20 @@
+name: ScholarRAG CI & Evals
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run unit tests & 10-case RAG evaluation suite
+        run: npm test
+      - name: Print live RAG evaluation metrics
+        run: npm run eval
